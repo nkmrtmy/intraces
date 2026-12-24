@@ -122,13 +122,42 @@
   .field-check input { accent-color: var(--accent); }
 
   /* ---------- 按模式隐藏区块 ---------- */
-  #deleteInterviewFields, #moveTargetFields { display: none; }
+  #deleteInterviewFields, #moveTargetFields, #editIvFields, #findReplaceFields { display: none; }
   #formPanel[data-mode="deleteDisc"] #fullFormFields,
   #formPanel[data-mode="deleteDisc"] #interviewFields,
   #formPanel[data-mode="deleteInterview"] #fullFormFields,
   #formPanel[data-mode="deleteInterview"] #interviewFields,
   #formPanel[data-mode="moveInterview"] #fullFormFields,
-  #formPanel[data-mode="moveInterview"] #interviewFields { display: none; }
+  #formPanel[data-mode="moveInterview"] #interviewFields,
+  #formPanel[data-mode="editInterview"] #fullFormFields,
+  #formPanel[data-mode="findReplace"] #fullFormFields,
+  #formPanel[data-mode="findReplace"] #interviewFields { display: none; }
+  #formPanel[data-mode="editInterview"] #editIvFields,
+  #formPanel[data-mode="findReplace"] #findReplaceFields { display: block; }
+  #formPanel[data-mode="editInterview"] #addIvBtnWrap,
+  #formPanel[data-mode="editInterview"] #ivList,
+  #formPanel[data-mode="editInterview"] #interviewFields .divider { display: none; }
+  #formPanel[data-mode="findReplace"] .divider { display: none; }
+  .iv-preview .row-click { cursor: pointer; }
+  .iv-preview .row-click:hover { color: var(--ink); }
+
+  /* ---------- 查找替换 ---------- */
+  .fr-fields { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+  .fr-fields label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+  .fr-fields input { accent-color: var(--accent); }
+  .fr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 8px; }
+  .fr-count { font-size: 12px; color: var(--ink-dim); margin-left: auto; }
+  .fr-results { max-height: 420px; overflow-y: auto; border-top: 1px solid var(--border); }
+  .fr-row { display: flex; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 12.5px; line-height: 1.7; }
+  .fr-row input { accent-color: var(--accent); margin-top: 5px; flex-shrink: 0; }
+  .fr-meta { color: var(--ink-dim); font-size: 11.5px; }
+  .fr-meta b { color: var(--accent); font-weight: 600; font-family: ui-monospace, Menlo, monospace; }
+  .fr-meta a { color: var(--accent); cursor: pointer; margin-left: 8px; text-decoration: underline; }
+  .fr-ctx { color: var(--ink); word-break: break-all; }
+  .fr-ctx .ctx-dim { color: var(--ink-dim); }
+  .fr-ctx mark.old { background: rgba(217,123,108,0.22); color: var(--err); text-decoration: line-through; border-radius: 2px; }
+  .fr-ctx mark.new { background: rgba(127,207,159,0.18); color: var(--ok); border-radius: 2px; }
+  .fr-note { font-size: 11.5px; color: var(--ink-dim); margin-top: 6px; }
   #formPanel[data-mode="deleteInterview"] #deleteInterviewFields,
   #formPanel[data-mode="moveInterview"] #deleteInterviewFields,
   #formPanel[data-mode="moveInterview"] #moveTargetFields { display: block; }
@@ -188,6 +217,8 @@
     <label><input type="radio" name="mode" value="deleteDisc"><span>删除碟片</span></label>
     <label><input type="radio" name="mode" value="deleteInterview"><span>删除采访</span></label>
     <label><input type="radio" name="mode" value="moveInterview"><span>移动采访</span></label>
+    <label><input type="radio" name="mode" value="editInterview"><span>编辑采访</span></label>
+    <label><input type="radio" name="mode" value="findReplace"><span>查找替换</span></label>
   </div>
 
   <label>碟片编号 (uid) *</label>
@@ -200,6 +231,39 @@
   <div id="deleteInterviewFields">
     <label id="ivIndexLabel">要删除第几篇采访（按网页从上到下的顺序，多个用空格隔开，例如：1 3）</label>
     <input type="text" id="deleteIvIndexes" placeholder="1 3">
+  </div>
+
+  <div id="editIvFields">
+    <label>要编辑第几篇采访（填 ch 后面的数字，点下方列表里的某一篇也可以）</label>
+    <div class="file-row">
+      <input type="text" id="editIvNo" placeholder="3" style="max-width:120px;">
+      <button type="button" id="editIvLoadBtn">读取</button>
+    </div>
+  </div>
+
+  <div id="findReplaceFields">
+    <label>查找内容</label>
+    <input type="text" id="frFind">
+    <label>替换为（留空表示删除找到的文字）</label>
+    <input type="text" id="frReplace">
+    <label>在哪些字段里找</label>
+    <div class="fr-fields" id="frFieldChecks">
+      <label><input type="checkbox" value="title" checked>日语标题</label>
+      <label><input type="checkbox" value="title_zh" checked>中文标题</label>
+      <label><input type="checkbox" value="excerpt_ja" checked>日语正文</label>
+      <label><input type="checkbox" value="excerpt_zh" checked>中文正文</label>
+      <label><input type="checkbox" value="source">来源</label>
+      <label><input type="checkbox" id="frCase">区分大小写</label>
+    </div>
+    <div class="fr-bar">
+      <button type="button" id="frSearchBtn">查找</button>
+      <button type="button" class="ghost" id="frSelAll">全选</button>
+      <button type="button" class="ghost" id="frSelNone">全不选</button>
+      <button type="button" class="ghost" id="frSelInvert">反选</button>
+      <span class="fr-count" id="frCount"></span>
+    </div>
+    <div class="fr-results" id="frResults"></div>
+    <div class="fr-note" id="frNote"></div>
   </div>
 
   <div id="moveTargetFields">
@@ -279,7 +343,7 @@
   <div id="interviewFields">
     <div class="field-group" data-field="interview">
       <label class="field-check"><input type="checkbox" class="fieldToggle" checked><span>新增采访</span></label>
-      <h2>添加一条或多条采访（可不填，之后再补）</h2>
+      <h2 id="ivFormHeading">添加一条或多条采访（可不填，之后再补）</h2>
 
       <label>采访标题（日语原文）</label>
       <input type="text" id="ivTitle">
@@ -312,7 +376,7 @@
         </div>
       </div>
 
-      <div style="margin-top:12px;">
+      <div style="margin-top:12px;" id="addIvBtnWrap">
         <button id="addInterviewBtn" type="button">＋ 添加这条采访到列表</button>
       </div>
 
@@ -404,13 +468,15 @@ document.querySelectorAll(".fieldToggle").forEach((cb) => {
   cb.addEventListener("change", applyFieldDisabled);
 });
 
-const HEADINGS = { add: "新增碟片", edit: "修改碟片", deleteDisc: "删除碟片", deleteInterview: "删除采访", moveInterview: "移动采访" };
+const HEADINGS = { add: "新增碟片", edit: "修改碟片", deleteDisc: "删除碟片", deleteInterview: "删除采访", moveInterview: "移动采访", editInterview: "编辑采访", findReplace: "查找替换" };
 const UID_HINTS = {
   add: "填一个尚未使用过的编号，提交后成为这张碟片的唯一编号",
   edit: "填已存在的编号，下面勾选要修改的项目，不勾选的保持不变",
   deleteDisc: "填已存在的编号，提交后这张碟片会被整个删除",
   deleteInterview: "填已存在的编号",
   moveInterview: "填来源碟片（采访传错的那张）的编号",
+  editInterview: "填已存在的编号，然后在下面填采访序号并点「读取」",
+  findReplace: "选填：填了只在这张碟片里查找；留空则在所有碟片里查找",
 };
 const SUBMIT_LABELS = {
   add: "提交，写入网站数据",
@@ -418,10 +484,32 @@ const SUBMIT_LABELS = {
   deleteDisc: "确认删除这张碟片",
   deleteInterview: "确认删除所选采访",
   moveInterview: "确认移动所选采访",
+  editInterview: "保存这篇采访的修改",
+  findReplace: "确认替换所选的处",
 };
+
+let lastMode = null;
+let loadedEdit = null;   // 编辑采访：已读取的 {uid, n}
+let frHits = [];         // 查找替换：命中列表
+
+function clearIvForm() {
+  ["ivTitle", "ivTitleZh", "ivDate", "ivSource", "ivUrl", "ivJa", "ivZh"].forEach(
+    (id) => (document.getElementById(id).value = "")
+  );
+  updateParaCounts();
+}
 
 function applyModeUI() {
   const mode = currentMode();
+  if (lastMode !== mode) {
+    // 离开/进入"编辑采访"时清空采访表单，避免读取的内容被带进别的模式
+    if (lastMode === "editInterview" || mode === "editInterview") { clearIvForm(); loadedEdit = null; }
+    if (lastMode === "findReplace" || mode === "findReplace") { frHits = []; renderFrResults(); }
+    lastMode = mode;
+  }
+  document.getElementById("ivFormHeading").textContent = mode === "editInterview"
+    ? "编辑这篇采访（读取后直接修改，改完点保存）"
+    : "添加一条或多条采访（可不填，之后再补）";
   document.getElementById("formPanel").dataset.mode = mode;
   document.getElementById("formHeading").textContent = HEADINGS[mode];
   document.getElementById("uidHintText") && (document.getElementById("uidHintText").textContent = UID_HINTS[mode]);
@@ -474,7 +562,7 @@ function renderIvPreview() {
   const box = document.getElementById("ivPreviewList");
   box.textContent = "";
   const mode = currentMode();
-  if (mode !== "deleteInterview" && mode !== "moveInterview") return;
+  if (mode !== "deleteInterview" && mode !== "moveInterview" && mode !== "editInterview") return;
   const uid = document.getElementById("uid").value.trim();
   const rec = dvdsData && dvdsData.find((d) => d.id === uid);
   if (!rec) return;
@@ -485,6 +573,13 @@ function renderIvPreview() {
     ch.textContent = "ch." + String(i + 1).padStart(2, "0");
     row.appendChild(ch);
     row.appendChild(document.createTextNode(iv.title_zh || iv.title || "（无标题）"));
+    if (mode === "editInterview") {
+      row.className = "row-click";
+      row.addEventListener("click", () => {
+        document.getElementById("editIvNo").value = String(i + 1);
+        loadEditInterview();
+      });
+    }
     box.appendChild(row);
   });
 }
@@ -775,6 +870,201 @@ async function saveJson(dataDir) {
   await writable.close();
 }
 
+// ---------- 编辑采访：读取 ----------
+function loadEditInterview() {
+  const uid = document.getElementById("uid").value.trim();
+  const n = parseInt(document.getElementById("editIvNo").value.trim(), 10);
+  const rec = dvdsData && dvdsData.find((d) => d.id === uid);
+  if (!rec) { loadedEdit = null; return; }
+  const list = rec.interviews || [];
+  if (!Number.isInteger(n) || n < 1 || n > list.length) {
+    loadedEdit = null;
+    return showStatus("这张碟片没有这个序号的采访，请对照下方列表。", false);
+  }
+  const iv = list[n - 1];
+  document.getElementById("ivTitle").value = iv.title || "";
+  document.getElementById("ivTitleZh").value = iv.title_zh || "";
+  document.getElementById("ivDate").value = iv.date || "";
+  document.getElementById("ivSource").value = iv.source || "";
+  document.getElementById("ivUrl").value = iv.url || "";
+  document.getElementById("ivJa").value = iv.excerpt_ja || "";
+  document.getElementById("ivZh").value = iv.excerpt_zh || "";
+  updateParaCounts();
+  loadedEdit = { uid, n };
+  showStatus(`已读取 uid=${uid} 的 ch.${String(n).padStart(2, "0")}，可以直接修改，改完点最下面的保存。`, true);
+}
+document.getElementById("editIvLoadBtn").addEventListener("click", loadEditInterview);
+
+// ---------- 查找替换 ----------
+const FR_LABELS = { title: "日语标题", title_zh: "中文标题", excerpt_ja: "日语正文", excerpt_zh: "中文正文", source: "来源" };
+
+function frSelectedFields() {
+  return [...document.querySelectorAll("#frFieldChecks input[value]:checked")].map((el) => el.value);
+}
+
+function runFrSearch() {
+  frHits = [];
+  const needle = document.getElementById("frFind").value;
+  if (!needle || !dvdsData) { renderFrResults(); return; }
+  const caseSens = document.getElementById("frCase").checked;
+  const fields = frSelectedFields();
+  const uid = document.getElementById("uid").value.trim();
+  const needleCmp = caseSens ? needle : needle.toLowerCase();
+
+  dvdsData.forEach((dvd) => {
+    if (uid && dvd.id !== uid) return;
+    (dvd.interviews || []).forEach((iv, ivIdx) => {
+      fields.forEach((f) => {
+        const val = iv[f];
+        if (typeof val !== "string" || !val) return;
+        const hay = caseSens ? val : val.toLowerCase();
+        let from = 0;
+        while (true) {
+          const at = hay.indexOf(needleCmp, from);
+          if (at === -1) break;
+          frHits.push({ uid: dvd.id, ivIdx, field: f, start: at, len: needle.length, checked: false });
+          from = at + needle.length;
+        }
+      });
+    });
+  });
+  renderFrResults();
+}
+
+function frCtx(text) { return text.replace(/\n/g, "↵"); }
+
+function renderFrResults() {
+  const box = document.getElementById("frResults");
+  const count = document.getElementById("frCount");
+  const note = document.getElementById("frNote");
+  box.textContent = "";
+  note.textContent = "";
+  if (!frHits.length) {
+    count.textContent = document.getElementById("frFind").value ? "没有找到" : "";
+    return;
+  }
+  const replacement = document.getElementById("frReplace").value;
+  const sel = frHits.filter((h) => h.checked).length;
+  count.textContent = `已选 ${sel} / 共 ${frHits.length} 处`;
+
+  const SHOW = 500;
+  frHits.slice(0, SHOW).forEach((h) => {
+    const dvd = dvdsData.find((d) => d.id === h.uid);
+    const iv = dvd.interviews[h.ivIdx];
+    const val = iv[h.field];
+    const row = document.createElement("div");
+    row.className = "fr-row";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = h.checked;
+    cb.addEventListener("change", () => { h.checked = cb.checked; updateFrCount(); });
+    row.appendChild(cb);
+
+    const body = document.createElement("div");
+    const meta = document.createElement("div");
+    meta.className = "fr-meta";
+    const b = document.createElement("b");
+    b.textContent = `${h.uid} · ch.${String(h.ivIdx + 1).padStart(2, "0")}`;
+    meta.appendChild(b);
+    meta.appendChild(document.createTextNode(` · ${FR_LABELS[h.field]}`));
+    const edit = document.createElement("a");
+    edit.textContent = "去编辑";
+    edit.addEventListener("click", () => {
+      document.querySelector('input[name="mode"][value="editInterview"]').checked = true;
+      applyModeUI();
+      document.getElementById("uid").value = h.uid;
+      document.getElementById("editIvNo").value = String(h.ivIdx + 1);
+      updateUidLookup();
+      renderIvPreview();
+      loadEditInterview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    meta.appendChild(edit);
+    body.appendChild(meta);
+
+    const ctx = document.createElement("div");
+    ctx.className = "fr-ctx";
+    const before = document.createElement("span");
+    before.className = "ctx-dim";
+    before.textContent = (h.start > 18 ? "…" : "") + frCtx(val.slice(Math.max(0, h.start - 18), h.start));
+    const oldM = document.createElement("mark");
+    oldM.className = "old";
+    oldM.textContent = frCtx(val.slice(h.start, h.start + h.len));
+    const newM = document.createElement("mark");
+    newM.className = "new";
+    newM.textContent = replacement === "" ? "（删除）" : frCtx(replacement);
+    const after = document.createElement("span");
+    after.className = "ctx-dim";
+    const tail = val.slice(h.start + h.len, h.start + h.len + 18);
+    after.textContent = frCtx(tail) + (h.start + h.len + 18 < val.length ? "…" : "");
+    ctx.append(before, oldM, document.createTextNode(" → "), newM, after);
+    body.appendChild(ctx);
+    row.appendChild(body);
+    box.appendChild(row);
+  });
+  if (frHits.length > SHOW) {
+    note.textContent = `仅显示前 ${SHOW} 处，「全选」等按钮仍作用于全部 ${frHits.length} 处。`;
+  }
+}
+
+function updateFrCount() {
+  const sel = frHits.filter((h) => h.checked).length;
+  document.getElementById("frCount").textContent = `已选 ${sel} / 共 ${frHits.length} 处`;
+}
+
+document.getElementById("frSearchBtn").addEventListener("click", runFrSearch);
+document.getElementById("frSelAll").addEventListener("click", () => { frHits.forEach((h) => (h.checked = true)); renderFrResults(); });
+document.getElementById("frSelNone").addEventListener("click", () => { frHits.forEach((h) => (h.checked = false)); renderFrResults(); });
+document.getElementById("frSelInvert").addEventListener("click", () => { frHits.forEach((h) => (h.checked = !h.checked)); renderFrResults(); });
+document.getElementById("frReplace").addEventListener("input", renderFrResults);
+
+async function applyFindReplace() {
+  if (!rootHandle || !dvdsData) return showStatus("请先选择项目文件夹。", false);
+  const chosen = frHits.filter((h) => h.checked);
+  if (!chosen.length) return showStatus("还没有勾选任何要替换的处。", false);
+  const needle = document.getElementById("frFind").value;
+  const replacement = document.getElementById("frReplace").value;
+  const caseSens = document.getElementById("frCase").checked;
+
+  // 同一个字段里的多处命中，从后往前替换，位置才不会错位
+  const groups = new Map();
+  chosen.forEach((h) => {
+    const key = `${h.uid}\u0000${h.ivIdx}\u0000${h.field}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(h);
+  });
+
+  let replaced = 0;
+  const touched = new Set();
+  groups.forEach((hits, key) => {
+    const [uid, ivIdxStr, field] = key.split("\u0000");
+    const dvd = dvdsData.find((d) => d.id === uid);
+    const iv = dvd && dvd.interviews[Number(ivIdxStr)];
+    if (!iv || typeof iv[field] !== "string") return;
+    let val = iv[field];
+    hits.sort((a, b) => b.start - a.start).forEach((h) => {
+      const seg = val.slice(h.start, h.start + h.len);
+      const same = caseSens ? seg === needle : seg.toLowerCase() === needle.toLowerCase();
+      if (!same) return; // 安全检查：位置上的文字已变化则跳过
+      val = val.slice(0, h.start) + replacement + val.slice(h.start + h.len);
+      replaced++;
+      touched.add(`${uid}\u0000${ivIdxStr}`);
+    });
+    iv[field] = val;
+  });
+
+  try {
+    const dataDir = await getOrCreateDir(rootHandle, "data");
+    await saveJson(dataDir);
+    showStatus(`已替换 ${replaced} 处（涉及 ${touched.size} 篇采访）。记得去终端 git push。`, true);
+    frHits = [];
+    renderFrResults();
+  } catch (e) {
+    showStatus("操作失败：" + e.message, false);
+  }
+}
+
 // ---------- 表单重置 ----------
 function clearFileState() {
   discFile = null; coverFile = null;
@@ -795,6 +1085,9 @@ function resetForm() {
   document.getElementById("textPosition").value = "left";
   document.getElementById("deleteIvIndexes").value = "";
   document.getElementById("moveTargetUid").value = "";
+  document.getElementById("editIvNo").value = "";
+  loadedEdit = null;
+  clearIvForm();
   clearFileState();
   applyModeUI();
   updatePreview();
@@ -805,6 +1098,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   if (!rootHandle || !dvdsData) return showStatus("请先选择项目文件夹。", false);
 
   const mode = currentMode();
+  if (mode === "findReplace") { await applyFindReplace(); return; }
   const uid = document.getElementById("uid").value.trim();
   if (!uid) return showStatus("请填写碟片编号 (uid)。", false);
 
@@ -935,6 +1229,28 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
       target.interviews = [...(target.interviews || []), ...moved]; // 加到目标列表末尾
       await saveJson(dataDir); // 删除和添加同一次保存
       showStatus(`已把 uid=${uid} 的第 ${asc.join("、")} 篇采访移到 uid=${targetUid}。记得去终端 git push。`, true);
+      resetForm();
+
+    } else if (mode === "editInterview") {
+      if (idx === -1) return;
+      const rec = dvdsData[idx];
+      const n = parseInt(document.getElementById("editIvNo").value.trim(), 10);
+      if (!Number.isInteger(n) || n < 1 || n > (rec.interviews || []).length) return;
+      if (!loadedEdit || loadedEdit.uid !== uid || loadedEdit.n !== n) {
+        return showStatus("请先点「读取」载入这篇采访，再修改保存。", false);
+      }
+      const old = rec.interviews[n - 1];
+      rec.interviews[n - 1] = Object.assign({}, old, {
+        title: document.getElementById("ivTitle").value.trim(),
+        title_zh: document.getElementById("ivTitleZh").value.trim(),
+        date: document.getElementById("ivDate").value.trim(),
+        source: document.getElementById("ivSource").value.trim(),
+        url: document.getElementById("ivUrl").value.trim(),
+        excerpt_ja: document.getElementById("ivJa").value.replace(/\n+$/, ""),
+        excerpt_zh: document.getElementById("ivZh").value.replace(/\n+$/, ""),
+      });
+      await saveJson(dataDir);
+      showStatus(`已保存 uid=${uid} 的 ch.${String(n).padStart(2, "0")}。记得去终端 git push。`, true);
       resetForm();
     }
 
